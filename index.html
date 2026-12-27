@@ -39,7 +39,7 @@ p{margin:6px 0 0;color:var(--mut)}
     <label for="e">Ende<input type="time" id="e" value="16:00"></label>
   </div>
   <div class="out" aria-live="polite">
-    <div class="big"><span id="dez"></span><small>Stunden</small></div>
+    <div class="big"><span id="dez"></span><small>Stunden (dezimal)</small></div>
     <p id="hm"></p>
     <p id="info"></p>
   </div>
@@ -49,7 +49,7 @@ p{margin:6px 0 0;color:var(--mut)}
 <script>
 const a=document.getElementById('a'),e=document.getElementById('e');
 const min=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
-const hm=t=>Math.floor(t/60)+' Std. '+(t%60)+' Min.';
+const hm=t=>Math.floor(t/60)+','+String(t%60).padStart(2,'0');
 function calc(){
   const set=(x,y,z)=>{dez.textContent=x;document.getElementById('hm').textContent=y;info.textContent=z};
   const dez=document.getElementById('dez'),info=document.getElementById('info');
@@ -57,8 +57,8 @@ function calc(){
   const brutto=(min(e.value)-min(a.value)+1440)%1440;
   const netto=Math.max(0,brutto-45);
   set((netto/60).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3}),
-    '= '+hm(netto),
-    brutto<=45?'Die Zeit ist nicht länger als die Pause.':'Anwesend: '+hm(brutto)+', minus 45 Min. Pause');
+    'Als Kommazahl (Stunden,Minuten): '+hm(netto),
+    brutto<=45?'Die Zeit ist nicht länger als die Pause.':'Anwesend: '+hm(brutto)+', minus 45 Minuten Pause');
 }
 a.addEventListener('input',calc);e.addEventListener('input',calc);calc();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
