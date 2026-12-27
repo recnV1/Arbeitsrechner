@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stunden">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Arbeitsstunden Rechner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* Layout: eine Stempelkarte, Eingaben oben, Ergebnis unten */
+:root{--bg:#e9eef0;--card:#fff;--fg:#14242b;--mut:#566a73;--line:#c6d3d8;--acc:#0b6e69}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--card:#18242a;--fg:#e8f1f3;--mut:#9db1b9;--line:#33464f;--acc:#4fd1c5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171b;--card:#18242a;--fg:#e8f1f3;--mut:#9db1b9;--line:#33464f;--acc:#4fd1c5;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:448px;margin:auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 1.6rem 'Space Grotesk',system-ui,sans-serif;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;min-width:0;font-weight:600}
+input{display:block;width:100%;min-width:0;margin-top:6px;padding:10px;font:600 1.3rem Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;appearance:none;-webkit-appearance:none;min-height:52px}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.out{border-top:2px dashed var(--line);margin-top:20px;padding-top:16px;font-variant-numeric:tabular-nums}
+.big{font:700 3.6rem/1.1 'Space Grotesk',system-ui,sans-serif;color:var(--acc)}
+.big small{font-size:1.2rem;margin-left:8px;color:var(--fg)}
+p{margin:6px 0 0;color:var(--mut)}
+</style>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<main>
+<h1>Arbeitsstunden Rechner</h1>
+<div class="card">
+  <div class="row">
+    <label for="a">Beginn<input type="time" id="a" value="07:00"></label>
+    <label for="e">Ende<input type="time" id="e" value="16:00"></label>
+  </div>
+  <div class="out" aria-live="polite">
+    <div class="big"><span id="dez"></span><small>Stunden</small></div>
+    <p id="hm"></p>
+    <p id="info"></p>
+  </div>
+</div>
+<p>45 Minuten Pause werden immer abgezogen. Endet die Schicht nach Mitternacht, rechnet er richtig weiter.</p>
+</main>
+<script>
+const a=document.getElementById('a'),e=document.getElementById('e');
+const min=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
+const hm=t=>Math.floor(t/60)+' Std. '+(t%60)+' Min.';
+function calc(){
+  const set=(x,y,z)=>{dez.textContent=x;document.getElementById('hm').textContent=y;info.textContent=z};
+  const dez=document.getElementById('dez'),info=document.getElementById('info');
+  if(!a.value||!e.value)return set('–','Bitte Beginn und Ende eingeben.','');
+  const brutto=(min(e.value)-min(a.value)+1440)%1440;
+  const netto=Math.max(0,brutto-45);
+  set((netto/60).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3}),
+    '= '+hm(netto),
+    brutto<=45?'Die Zeit ist nicht länger als die Pause.':'Anwesend: '+hm(brutto)+', minus 45 Min. Pause');
+}
+a.addEventListener('input',calc);e.addEventListener('input',calc);calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
